@@ -1,70 +1,101 @@
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.List;
-import java.util.function.Consumer;
+import java.util.*;
+import java.util.function.*;
 
-import javax.print.Doc;
+public class Module1Management {
 
-class Doctor{
-    int id,fee;
-    String name , specialization;
-    public Doctor(int id,String name, int fee, String specialization) {
-        this.id = id;
-        this.fee = fee;
-        this.name = name;
-        this.specialization = specialization;
-    }
-}
-class Patient{
-    int id;
-    String name;
-    public Patient(int id, String name) {
-        this.id = id;
-        this.name = name;
-    }
-}
-public class DoctorAndPatientManagement{
-    private static void DisplayAll(List<Doctor> list){
+    private final Map<Integer, Doctor> doctors = Map.of(
+        101, new Doctor(101, "Dr. Amit", "Cardiologist", 800),
+        102, new Doctor(102, "Dr. Priya", "Dermatologist", 600),
+        103, new Doctor(103, "Dr. Rahul", "Neurologist", 1000),
+        104, new Doctor(104, "Dr. Neha", "Dentist", 500),
+        105, new Doctor(105, "Dr. Karan", "Orthopedic", 700)
+    );
 
-        Consumer<Doctor>DisplayDoctor = System.out::println;
+    private final List<Patient> patients = List.of(
+        new Patient(201, "Rahul", 25, "Male"),
+        new Patient(202, "Priya", 30, "Female"),
+        new Patient(203, "Amit", 40, "Male"),
+        new Patient(204, "Neha", 28, "Female"),
+        new Patient(205, "Karan", 35, "Male")
+    );
 
-        list.forEach(DisplayDoctor);
-    }
-    private static void SearchDoctorBySpecialization(List<Doctor> list , String specialization){
-        list.stream()
-        .filter(x -> x.specialization == specialization)
-        .forEach(System.out::println);
-    }
-    private static void SearchDoctorByConsultationFee(List<Doctor> list , int fee){
-        list.stream()
-        .filter(x -> x.fee > fee)
-        .forEach(System.out::println);
-    }
-    private static void SearchByPatientID(int id){
+    // Function to format doctor details
+    private final Function<Doctor, String> doctorInfo =
+        d -> "ID: " + d.id()
+           + " | Name: " + d.name()
+           + " | Specialization: " + d.specialization()
+           + " | Fee: Rs." + d.fee();
 
-    }
-    public static void main(String[] args) {
-        List<Doctor> Doctors = List.of(
-            new Doctor(101, "Dr. Amit", 800 , "Cardiologist"),
-            new Doctor(102, "Dr. Priya", 600 , "Dermatologist"),
-            new Doctor(103, "Dr. Rahul", 1000 , "Neurologist"),
-            new Doctor(104, "Dr. Neha", 500 , "Dentist"),
-            new Doctor(105, "Dr. Karan", 700 , "Orthopedic")
-        );
-        List<Patient> Patients = List.of(
-            new Patient(101, "Moksh"),
-            new Patient(102, "Mradul"),
-            new Patient(103, "Pallavi"),
-            new Patient(104, "Swejal"),
-            new Patient(105, "Mohit")
-        );
+    // Consumer to print doctor details
+    private final Consumer<Doctor> printDoctor =
+        d -> System.out.println(doctorInfo.apply(d));
 
-        DisplayAll(Doctors);
-        SearchDoctorBySpecialization(Doctors,"Neurologist");
-        SearchDoctorByConsultationFee(Doctors,600);
-        SearchByPatientID(103);
-        Doctors.stream()
-        .sorted(Comparator.comparing(x -> x.fee))
-        .forEach(System.out::println);
+    // Supplier to provide all doctors
+    private final Supplier<Collection<Doctor>> allDoctors =
+        () -> doctors.values();
+
+    // 1. Display all doctors
+    public void displayAllDoctors() {
+
+        System.out.println("\n========== ALL DOCTORS ==========");
+
+        allDoctors.get().forEach(printDoctor);
     }
+
+    // 2. Search doctor by specialization
+    public void searchBySpecialization(String specialization) {
+
+        Predicate<Doctor> filter =
+            d -> d.specialization().equalsIgnoreCase(
+                specialization.strip()
+            );
+
+        List<Doctor> result = doctors.values()
+            .stream()
+            .filter(filter)
+            .toList();
+
+        if (result.isEmpty()) {
+            System.out.println("No doctor found!");
+        } else {
+            result.forEach(printDoctor);
+        }
+    }
+
+    // 3. Search patient by ID
+    public Optional<Patient> searchPatientById(int id) {
+
+        return patients.stream()
+            .filter(p -> p.id() == id)
+            .findFirst();
+    }
+
+    // 4. Filter doctors with fee above 600
+    public void filterDoctorsByFee() {
+
+        System.out.println("\nDoctors with fees above Rs.600:");
+
+        doctors.values()
+            .stream()
+            .filter(d -> d.fee() > 600)
+            .forEach(printDoctor);
+    }
+
+    // 5. Sort doctors by consultation fee
+    public void sortDoctorsByFee() {
+
+        System.out.println("\nDoctors sorted by consultation fee:");
+
+        doctors.values()
+            .stream()
+            .sorted(Comparator.comparingDouble(Doctor::fee))
+            .forEach(printDoctor);
+    }
+
+    // Get doctor by ID
+    public Optional<Doctor> getDoctorById(int id) {
+
+        return Optional.ofNullable(doctors.get(id));
+    }
+
 }
